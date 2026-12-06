@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Environment & secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Audio captures / debug recordings
+*.wav
+*.pcap
+*.raw
+
+# Editors & OS
+.DS_Store
+.vscode/
+.idea/
