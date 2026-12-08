@@ -1,3 +1,6 @@
 """Pure-Python asyncio SIP/RTP bridge for real-time Voice AI."""
 
-__version__ = "0.1.0"
+from .config import Config
+from .main import SIPToAIBridge, main
+
+__all__ = ["Config", "SIPToAIBridge", "main"]

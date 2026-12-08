@@ -1,0 +1,45 @@
+services:
+  asterisk:
+    build: ./asterisk
+    ports:
+      - "5060:5060/udp"
+      - "10200-10300:10200-10300/udp"
+    environment:
+      - ASTERISK_EXTERNAL_IP=${ASTERISK_EXTERNAL_IP:-10.0.0.155}
+    networks:
+      - sipnet
+    restart: unless-stopped
+
+  sip-to-ai:
+    build: .
+    ports:
+      - "5070:5070/udp"
+      - "10000-10100:10000-10100/udp"
+      - "8080:8080"
+    networks:
+      - sipnet
+    depends_on:
+      - asterisk
+    environment:
+      - SIP_LISTEN_HOST=0.0.0.0
+      - SIP_LISTEN_PORT=5070
+      - RTP_PORT_MIN=10000
+      - RTP_PORT_MAX=10100
+      - RTP_ADVERTISE_IP=${RTP_ADVERTISE_IP:-}
+      - AI_PROVIDER=${AI_PROVIDER:-gemini}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_LIVE_MODEL=${GEMINI_LIVE_MODEL:-gemini-2.5-flash-native-audio-preview-12-2025}
+      - GEMINI_LIVE_VOICE=${GEMINI_LIVE_VOICE:-Aoede}
+      - GEMINI_SYSTEM_INSTRUCTION=${GEMINI_SYSTEM_INSTRUCTION:-}
+      - WEB_ENABLED=${WEB_ENABLED:-true}
+      - WEB_HOST=0.0.0.0
+      - WEB_PORT=8080
+      - WEB_PUBLIC_URL=${WEB_PUBLIC_URL:-}
+      - WEB_ACCESS_TOKEN=${WEB_ACCESS_TOKEN:-}
+      - WEB_MAX_CONCURRENT_CALLS=${WEB_MAX_CONCURRENT_CALLS:-2}
+      - WEB_MAX_CALL_SECONDS=${WEB_MAX_CALL_SECONDS:-300}
+    restart: unless-stopped
+
+networks:
+  sipnet:
+    driver: bridge

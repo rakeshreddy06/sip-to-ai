@@ -1,0 +1,25 @@
+services:
+  sip-to-ai:
+    environment:
+      - WEB_PUBLIC_URL=https://${PUBLIC_DOMAIN}
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/gcp/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      - PUBLIC_DOMAIN=${PUBLIC_DOMAIN}
+    networks:
+      - sipnet
+    depends_on:
+      - sip-to-ai
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:
