@@ -901,6 +901,8 @@ def render_dialer_html(
 
       ws = new WebSocket(wsUrl);
       ws.binaryType = "arraybuffer";
+      let lastServerError = "";
+      let callConnected = false;
 
       ws.onopen = () => {{
         inCall = true;
@@ -975,6 +977,7 @@ def render_dialer_html(
           setStatus(`Live · ${{label}} · ${{count}} ${{count === 1 ? "person" : "people"}} in call`, "live");
         }} else if (msg.type === "status") {{
           if (msg.state === "connected" && msg.hotline) {{
+            callConnected = true;
             applyRoomInfo(msg);
             const count = msg.participants || 1;
             setStatus(`Live · ${{msg.hotline.name}} · ${{count}} ${{count === 1 ? "person" : "people"}} in call`, "live");
@@ -984,13 +987,14 @@ def render_dialer_html(
         }} else if (msg.type === "summary") {{
           showRecap(msg);
         }} else if (msg.type === "error") {{
-          setStatus(msg.message || "Call error");
+          lastServerError = msg.message || "Call error";
+          setStatus(lastServerError);
         }}
       }};
 
       ws.onclose = (ev) => {{
-        const reason = ev.reason || (ev.code === 4401 ? "Invalid access token" : ev.code === 4429 ? "All lines busy" : "Call ended");
-        cleanupCall(reason);
+        const reason = lastServerError || ev.reason || (ev.code === 4401 ? "Invalid access token" : ev.code === 4429 ? "All lines busy" : "Call ended");
+        cleanupCall(reason, callConnected);
       }};
 
       ws.onerror = () => {{
@@ -1009,7 +1013,7 @@ def render_dialer_html(
     recapCard.classList.add("show");
   }}
 
-  function cleanupCall(reasonText = "Ready") {{
+  function cleanupCall(reasonText = "Ready", showSummaryOnDrop = false) {{
     const wasInCall = inCall;
     inCall = false;
     if (timerHandle) {{ clearInterval(timerHandle); timerHandle = null; }}
@@ -1035,7 +1039,7 @@ def render_dialer_html(
     muteBtn.disabled = true;
     muteBtn.classList.remove("muted");
     setStatus(reasonText);
-    if (wasInCall && !recapCard.classList.contains("show")) {{
+    if (wasInCall && showSummaryOnDrop && !recapCard.classList.contains("show")) {{
       const h = findHotline(selectedExt);
       showRecap({{
         hotlineName: h ? h.name : "Hotline",

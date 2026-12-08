@@ -76,12 +76,13 @@ Both SIP softphones (via Asterisk) and the Web QR Dialer share the same 3-person
 
 *(Diagnostic utility extensions **`2000`** Echo Test and **`2009`** 440 Hz Test Tone remain available over SIP/WebSocket with zero API keys.)*
 
-## QR Code & Web Dialer
+## QR Code, Web Dialer & Live Group Calls
 
-Call any persona straight from a desktop or mobile browser without installing a SIP app:
+Call any persona straight from a desktop or mobile browser without installing a SIP app, and invite friends into the exact same live AI call:
 
-- **Web Dialer:** Open `http://localhost:8080` for the 3-persona picker, touch-tone keypad, and live voice waveform (AI voice text stays hidden in the background).
-- **Scannable QR Code:** Open `http://localhost:8080/qr` to display or print a QR code that opens the dialer on a phone.
+- **Web Dialer:** Open `http://localhost:8080` for the 3-persona picker, touch-tone keypad, live voice waveform, and an inline **Add Friends to Join This Call** QR card (AI voice text stays hidden in the background).
+- **Live Group Call Rooms:** Starting a call opens a live multi-person room (up to 6 participants sharing one Gemini Live session via a pure-Python 20 ms mix-minus audio mixer so nobody hears their own echo) and updates the QR code on screen to join that exact call.
+- **Full-Screen / Printable QR Code:** Open `http://localhost:8080/qr` to display or print a scalable SVG QR code that opens the dialer on any smartphone.
 - **Instant mobile HTTPS tunnel (local):** Mobile browsers require HTTPS for microphone access. Expose port `8080` in one line with Cloudflare Tunnel:
 
 ```bash
